@@ -67,7 +67,9 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
         'selected_audio_tracks' => 'int[]',
         'add_output_as_an_audio_track' => 'bool',
         'chosen_dictionaries' => 'int[]',
-        'ai_optimization' => 'bool'
+        'ai_optimization' => 'bool',
+        'mode' => 'string',
+        'prompt' => 'string'
     ];
 
     /**
@@ -88,7 +90,9 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
         'selected_audio_tracks' => null,
         'add_output_as_an_audio_track' => null,
         'chosen_dictionaries' => null,
-        'ai_optimization' => null
+        'ai_optimization' => null,
+        'mode' => null,
+        'prompt' => null
     ];
 
     /**
@@ -107,7 +111,9 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
         'selected_audio_tracks' => true,
         'add_output_as_an_audio_track' => true,
         'chosen_dictionaries' => true,
-        'ai_optimization' => true
+        'ai_optimization' => true,
+        'mode' => false,
+        'prompt' => true
     ];
 
     /**
@@ -206,7 +212,9 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
         'selected_audio_tracks' => 'selected_audio_tracks',
         'add_output_as_an_audio_track' => 'add_output_as_an_audio_track',
         'chosen_dictionaries' => 'chosen_dictionaries',
-        'ai_optimization' => 'ai_optimization'
+        'ai_optimization' => 'ai_optimization',
+        'mode' => 'mode',
+        'prompt' => 'prompt'
     ];
 
     /**
@@ -225,7 +233,9 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
         'selected_audio_tracks' => 'setSelectedAudioTracks',
         'add_output_as_an_audio_track' => 'setAddOutputAsAnAudioTrack',
         'chosen_dictionaries' => 'setChosenDictionaries',
-        'ai_optimization' => 'setAiOptimization'
+        'ai_optimization' => 'setAiOptimization',
+        'mode' => 'setMode',
+        'prompt' => 'setPrompt'
     ];
 
     /**
@@ -244,7 +254,9 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
         'selected_audio_tracks' => 'getSelectedAudioTracks',
         'add_output_as_an_audio_track' => 'getAddOutputAsAnAudioTrack',
         'chosen_dictionaries' => 'getChosenDictionaries',
-        'ai_optimization' => 'getAiOptimization'
+        'ai_optimization' => 'getAiOptimization',
+        'mode' => 'getMode',
+        'prompt' => 'getPrompt'
     ];
 
     /**
@@ -296,6 +308,22 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
      */
     protected $container = [];
 
+    public const MODE_STANDARD = 'standard';
+    public const MODE_AGENTIC = 'agentic';
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public function getModeAllowableValues()
+    {
+        return [
+            self::MODE_STANDARD,
+            self::MODE_AGENTIC,
+        ];
+    }
+
     /**
      * Constructor
      *
@@ -315,6 +343,8 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
         $this->setIfExists('add_output_as_an_audio_track', $data ?? [], null);
         $this->setIfExists('chosen_dictionaries', $data ?? [], null);
         $this->setIfExists('ai_optimization', $data ?? [], null);
+        $this->setIfExists('mode', $data ?? [], null);
+        $this->setIfExists('prompt', $data ?? [], null);
     }
 
     /**
@@ -366,6 +396,14 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
         if ($this->container['source_language'] === null) {
             $invalidProperties[] = "'source_language' can't be null";
         }
+        $allowedValues = $this->getModeAllowableValues();
+        if (!is_null($this->container['mode']) && !in_array($this->container['mode'], $allowedValues, true)) {
+            $invalidProperties[] = sprintf(
+                "invalid value '%s' for 'mode', must be one of '%s'",
+                $this->container['mode'],
+                implode("', '", $allowedValues)
+            );
+        }
         return $invalidProperties;
     }
 
@@ -380,6 +418,77 @@ class EndToEndDubbingRequestPayload implements ModelInterface, ArrayAccess, \Jso
         return count($this->listInvalidProperties()) === 0;
     }
 
+
+    /**
+     * Gets mode
+     *
+     * @return string|null
+     */
+    public function getMode()
+    {
+        return $this->container['mode'];
+    }
+
+    /**
+     * Sets mode. Omit to use the server default of standard.
+     *
+     * @param string $mode mode
+     *
+     * @return self
+     */
+    public function setMode($mode)
+    {
+        if (is_null($mode)) {
+            throw new \InvalidArgumentException('non-nullable mode cannot be null');
+        }
+        $allowedValues = $this->getModeAllowableValues();
+        if (!in_array($mode, $allowedValues, true)) {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    "Invalid value '%s' for 'mode', must be one of '%s'",
+                    $mode,
+                    implode("', '", $allowedValues)
+                )
+            );
+        }
+        $this->container['mode'] = $mode;
+
+        return $this;
+    }
+
+    /**
+     * Gets prompt
+     *
+     * @return string|null
+     */
+    public function getPrompt()
+    {
+        return $this->container['prompt'];
+    }
+
+    /**
+     * Sets prompt. Used only in agentic mode, in addition to the target language.
+     *
+     * @param string|null $prompt prompt
+     *
+     * @return self
+     */
+    public function setPrompt($prompt)
+    {
+        if (is_null($prompt)) {
+            array_push($this->openAPINullablesSetToNull, 'prompt');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('prompt', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['prompt'] = $prompt;
+
+        return $this;
+    }
 
     /**
      * Gets project_name

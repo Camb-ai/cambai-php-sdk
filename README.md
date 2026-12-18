@@ -96,8 +96,8 @@ $result = $client->getTextToAudioApi()->createTextToAudioTextToSoundPost($payloa
 ### 4. End-to-End Dubbing
 
 ```php
-use Camb.ai\Model\EndToEndDubbingRequestPayload;
-use Camb.ai\Model\Languages;
+use Camb\Ai\Model\EndToEndDubbingRequestPayload;
+use Camb\Ai\Model\Languages;
 
 $payload = new EndToEndDubbingRequestPayload();
 $payload->setVideoUrl("https://example.com/video.mp4");
@@ -106,6 +106,17 @@ $payload->setTargetLanguages([Languages::FR_FR]);
 
 $result = $client->getDubApi()->endToEndDubbingDubPost($payload);
 ```
+
+For agentic dubbing, add the following before submitting the payload above:
+
+```php
+$payload->setMode(EndToEndDubbingRequestPayload::MODE_AGENTIC);
+$payload->setPrompt("Keep the tone formal.");
+```
+
+`mode` accepts `standard` or `agentic`. Both fields are optional and omitted unless set; the server defaults to `standard`. `prompt` is used only in agentic mode and adds direction without replacing the target language. Agentic requests require `target_language` or `target_languages`, otherwise the server returns HTTP 400. Existing options keep their meaning.
+
+Agentic task IDs start with `agent_`. Poll the same status endpoint until `SUCCESS` or `ERROR`, which can take minutes for short clips. `run_id` appears once the agent creates the run; `SUCCESS` means every requested language has a final render. Agentic status `message` contains `side`, `detail` and nested `agent` facts. Fetch results with the unchanged dub-result endpoint. See [standard dubbing](examples/dubbing.php) and [agentic dubbing](examples/agentic_dubbing.php) for the full flow.
 
 ### 5. Custom Provider (Baseten) support
 
