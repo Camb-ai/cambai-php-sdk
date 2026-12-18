@@ -14,6 +14,7 @@ if (!$apiKey) {
 
 $client = new CambAIClient($apiKey);
 
+// Omitting mode and prompt keeps standard dubbing. See agentic_dubbing.php for agentic mode.
 $payload = new EndToEndDubbingRequestPayload();
 $payload->setVideoUrl("https://github.com/Camb-ai/cambai-python-sdk/raw/main/tests/data/test_video.mp4");
 $payload->setSourceLanguage(Languages::EN_US);

@@ -60,7 +60,7 @@ class OrchestratorPipelineResult implements ModelInterface, ArrayAccess, \JsonSe
         'status' => '\Camb.ai\Model\TaskStatus',
         'run_id' => 'int',
         'exception_reason' => '\Camb.ai\Model\ExceptionReason',
-        'message' => '\Camb.ai\Model\Message'
+        'message' => 'mixed'
     ];
 
     /**
@@ -411,7 +411,7 @@ class OrchestratorPipelineResult implements ModelInterface, ArrayAccess, \JsonSe
     /**
      * Gets message
      *
-     * @return \Camb.ai\Model\Message|null
+     * @return mixed
      */
     public function getMessage()
     {
@@ -421,7 +421,7 @@ class OrchestratorPipelineResult implements ModelInterface, ArrayAccess, \JsonSe
     /**
      * Sets message
      *
-     * @param \Camb.ai\Model\Message|null $message message
+     * @param mixed $message message
      *
      * @return self
      */

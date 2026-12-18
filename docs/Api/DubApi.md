@@ -25,6 +25,10 @@ endToEndDubbingDubPost($end_to_end_dubbing_request_payload, $run_id): \Camb.ai\M
 
 End To End Dubbing
 
+Set optional `mode` to `standard` or `agentic`; omitting it keeps the standard pipeline. In agentic mode, an AI agent creates the project, translates, voices, reviews its takes and renders. Optional `prompt` adds direction such as tone, audience or names to preserve. It is ignored in standard mode and does not replace `target_language` or `target_languages`. Agentic mode requires one of those language fields or returns HTTP 400. Other existing options keep their meaning.
+
+The response remains `{ "task_id": "..." }`. Agentic task IDs start with `agent_`. See [the agentic example](../../examples/agentic_dubbing.php) for creation, polling and results.
+
 ### Example
 
 ```php
@@ -404,6 +408,10 @@ getEndToEndDubbingStatusDubTaskIdGet($task_id, $run_id): \Camb.ai\Model\Orchestr
 ```
 
 Get End To End Dubbing Status
+
+Pass the full task ID, including the `agent_` prefix. Agentic dubs can take minutes for a short clip; poll this same route while status is `PENDING`. `run_id` appears once the agent creates the run. `SUCCESS` means all requested languages have a final render; `ERROR` means work stopped without all requested renders.
+
+Agentic `message` is an object with `side` (`agent`, `run`, or null), `detail` and nested `agent` facts. These facts can include historical errors even when the current verdict is not `ERROR`. On `SUCCESS`, fetch outputs through the unchanged `getDubbedRunInfoDubResultRunIdGet($run_id)` method.
 
 ### Example
 
